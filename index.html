@@ -1,0 +1,1364 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Finanças">
+<meta name="theme-color" content="#0f0f14">
+<title>Finanças</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg: #0f0f14;
+  --surface: #17171f;
+  --card: #1e1e2a;
+  --card2: #252534;
+  --border: #2e2e42;
+  --purple: #7c3aed;
+  --purple-light: #9d5cf7;
+  --green: #22c55e;
+  --red: #ef4444;
+  --blue: #3b82f6;
+  --teal: #14b8a6;
+  --orange: #f97316;
+  --text: #f1f1f5;
+  --text2: #9191a8;
+  --text3: #5a5a72;
+  --radius: 16px;
+  --radius-sm: 10px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html, body { height:100%; overflow:hidden; }
+body {
+  font-family: 'Outfit', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+
+/* ── LAYOUT ── */
+.app { display:flex; flex:1; min-height:0; overflow:hidden; }
+
+/* ── SIDEBAR (desktop) ── */
+.sidebar {
+  width: 220px;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  padding: 24px 16px;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.logo { font-size:22px; font-weight:700; color:var(--text); padding:8px 12px 20px; letter-spacing:-0.5px; }
+.logo span { color:var(--purple-light); }
+.btn-novo {
+  background: var(--purple);
+  color:#fff;
+  border:none;
+  border-radius:50px;
+  padding:13px 20px;
+  font-family:'Outfit',sans-serif;
+  font-size:15px;
+  font-weight:600;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin-bottom:8px;
+  transition: background 0.2s, transform 0.1s;
+}
+.btn-novo:active { transform:scale(0.97); }
+.btn-novo:hover { background: var(--purple-light); }
+.nav-item {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:12px 14px;
+  border-radius:var(--radius-sm);
+  cursor:pointer;
+  font-size:14px;
+  font-weight:500;
+  color:var(--text2);
+  transition: all 0.15s;
+  border:none;
+  background:none;
+  width:100%;
+  text-align:left;
+}
+.nav-item:hover { background:var(--card); color:var(--text); }
+.nav-item.active { background:var(--card); color:var(--purple-light); }
+.nav-item svg { flex-shrink:0; opacity:0.8; }
+.nav-item.active svg { opacity:1; }
+.nav-premium { color: #f59e0b !important; }
+.nav-premium svg { color:#f59e0b; }
+
+/* ── MAIN CONTENT ── */
+.main {
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+  min-width:0;
+}
+
+/* ── TOP BAR ── */
+.topbar {
+  display:grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items:center;
+  padding:16px 24px;
+  border-bottom:1px solid var(--border);
+  background: var(--surface);
+  flex-shrink:0;
+}
+.topbar-left { display:flex; align-items:center; gap:12px; justify-content:flex-start; }
+.topbar-center { display:flex; align-items:center; justify-content:center; }
+.month-selector {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  background:var(--card2);
+  border:1px solid var(--border);
+  border-radius:50px;
+  padding:9px 18px;
+  cursor:pointer;
+  font-family:'Outfit',sans-serif;
+  font-size:15px;
+  font-weight:600;
+  color:var(--text);
+  user-select:none;
+  transition: border-color 0.15s, background 0.15s;
+}
+.month-selector:hover { border-color:var(--purple); background:var(--card); }
+.month-selector.open { border-color:var(--purple); background:var(--card); }
+.topbar-right { display:flex; align-items:center; gap:10px; justify-content:flex-end; }
+
+/* ── MONTH PICKER POPUP ── */
+.month-picker-wrap { position:relative; }
+.month-picker-popup {
+  position:absolute;
+  top:calc(100% + 10px);
+  left:50%;
+  transform:translateX(-50%);
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:20px;
+  padding:20px;
+  width:280px;
+  z-index:90;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+  display:none;
+  animation: popIn 0.18s ease;
+}
+.month-picker-popup.show { display:block; }
+@keyframes popIn {
+  from { opacity:0; transform:translateX(-50%) translateY(-6px) scale(0.97); }
+  to   { opacity:1; transform:translateX(-50%) translateY(0) scale(1); }
+}
+.mp-year-row {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:16px;
+}
+.mp-year-label { font-size:17px; font-weight:700; color:var(--text); }
+.mp-arrow {
+  width:32px; height:32px;
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  cursor:pointer;
+  color:var(--text2);
+  transition: background 0.15s, color 0.15s;
+  flex-shrink:0;
+}
+.mp-arrow:hover { background:var(--purple); color:#fff; border-color:var(--purple); }
+.mp-months {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:6px;
+}
+.mp-month {
+  background:var(--card);
+  border:1px solid transparent;
+  border-radius:10px;
+  padding:10px 4px;
+  text-align:center;
+  font-family:'Outfit',sans-serif;
+  font-size:13px;
+  font-weight:500;
+  color:var(--text2);
+  cursor:pointer;
+  transition: all 0.12s;
+}
+.mp-month:hover { background:var(--card2); color:var(--text); border-color:var(--border); }
+.mp-month.active {
+  background:var(--purple);
+  color:#fff;
+  border-color:var(--purple);
+  font-weight:700;
+}
+.mp-month.current-month { border-color:var(--purple); color:var(--purple-light); }
+.avatar {
+  width:36px; height:36px;
+  background: linear-gradient(135deg, var(--purple), var(--purple-light));
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:14px;
+  font-weight:700;
+  color:#fff;
+}
+.user-name { font-size:14px; font-weight:500; color:var(--text); }
+.year-badge {
+  font-size:12px;
+  color:var(--text2);
+  background:var(--card2);
+  border:1px solid var(--border);
+  border-radius:50px;
+  padding:4px 10px;
+}
+
+/* ── PAGE CONTENT ── */
+.page {
+  flex:1;
+  overflow-y:auto;
+  padding:24px;
+  display:none;
+}
+.page.active { display:block; }
+.page::-webkit-scrollbar { width:4px; }
+.page::-webkit-scrollbar-thumb { background:var(--border); border-radius:4px; }
+
+/* ── SUMMARY CARDS ── */
+.summary-grid {
+  display:grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap:12px;
+  margin-bottom:24px;
+}
+.sum-card {
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:16px;
+  display:flex;
+  align-items:center;
+  gap:14px;
+  cursor:pointer;
+  transition: border-color 0.15s, transform 0.1s;
+}
+.sum-card:hover { border-color: var(--purple); transform:translateY(-1px); }
+.sum-icon {
+  width:44px; height:44px;
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-shrink:0;
+}
+.sum-info { min-width:0; }
+.sum-label { font-size:12px; color:var(--text2); font-weight:500; margin-bottom:3px; }
+.sum-value { font-size:16px; font-weight:700; letter-spacing:-0.3px; }
+.sum-arrow { margin-left:auto; color:var(--text3); flex-shrink:0; }
+
+/* ── SECTION TITLES ── */
+.section-title {
+  font-size:16px;
+  font-weight:600;
+  color:var(--text);
+  margin-bottom:14px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+}
+.section-link { font-size:13px; color:var(--purple-light); cursor:pointer; font-weight:500; }
+.section-link:hover { text-decoration:underline; }
+
+/* ── GRID 2-COL ── */
+.dash-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+
+/* ── TRANSACTION LIST ── */
+.tx-card {
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  overflow:hidden;
+}
+.tx-item {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:14px 16px;
+  border-bottom:1px solid var(--border);
+  transition: background 0.1s;
+  cursor:default;
+}
+.tx-item:last-child { border-bottom:none; }
+.tx-item:hover { background:var(--card2); }
+.tx-icon {
+  width:38px; height:38px;
+  border-radius:10px;
+  display:flex; align-items:center; justify-content:center;
+  flex-shrink:0;
+  font-size:16px;
+}
+.tx-info { flex:1; min-width:0; }
+.tx-desc { font-size:14px; font-weight:500; color:var(--text); }
+.tx-meta { font-size:12px; color:var(--text2); margin-top:1px; }
+.tx-amount { font-size:15px; font-weight:700; flex-shrink:0; }
+.tx-amount.income { color:var(--green); }
+.tx-amount.expense { color:var(--red); }
+.tx-amount.card { color:var(--orange); }
+.tx-amount.transfer { color:var(--blue); }
+.tx-delete {
+  background:none;
+  border:none;
+  color:var(--text3);
+  cursor:pointer;
+  padding:4px;
+  border-radius:6px;
+  transition:color 0.15s;
+}
+.tx-delete:hover { color:var(--red); }
+
+/* ── EMPTY STATE ── */
+.empty {
+  text-align:center;
+  padding:40px 20px;
+  color:var(--text2);
+}
+.empty-icon { font-size:40px; margin-bottom:12px; }
+.empty p { font-size:14px; }
+
+/* ── CATEGORY BAR CHART ── */
+.cat-card {
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:16px;
+}
+.cat-item { margin-bottom:12px; }
+.cat-header { display:flex; justify-content:space-between; margin-bottom:5px; font-size:13px; }
+.cat-name { color:var(--text); font-weight:500; }
+.cat-val { color:var(--text2); }
+.cat-bar { height:6px; background:var(--card2); border-radius:3px; overflow:hidden; }
+.cat-fill { height:100%; border-radius:3px; transition:width 0.6s ease; }
+
+/* ── CONTAS PAGE ── */
+.accounts-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(220px,1fr)); gap:12px; }
+.account-card {
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:18px;
+}
+.account-card-header { display:flex; align-items:center; gap:10px; margin-bottom:14px; }
+.account-icon { width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center; }
+.account-name { font-size:15px; font-weight:600; }
+.account-balance { font-size:22px; font-weight:700; letter-spacing:-0.5px; }
+.account-balance.positive { color:var(--green); }
+.account-balance.negative { color:var(--red); }
+.btn-add-account {
+  background:none;
+  border:2px dashed var(--border);
+  border-radius:var(--radius);
+  padding:18px;
+  color:var(--text2);
+  cursor:pointer;
+  font-family:'Outfit',sans-serif;
+  font-size:14px;
+  font-weight:500;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  transition:border-color 0.15s,color 0.15s;
+  width:100%;
+  min-height:96px;
+}
+.btn-add-account:hover { border-color:var(--purple); color:var(--purple-light); }
+
+/* ── CARTÕES PAGE ── */
+.card-visual {
+  background: linear-gradient(135deg, var(--purple) 0%, #4f46e5 100%);
+  border-radius:16px;
+  padding:20px;
+  color:#fff;
+  margin-bottom:12px;
+  position:relative;
+  overflow:hidden;
+}
+.card-visual::before {
+  content:'';
+  position:absolute;
+  right:-20px; top:-20px;
+  width:150px; height:150px;
+  background:rgba(255,255,255,0.07);
+  border-radius:50%;
+}
+.card-visual::after {
+  content:'';
+  position:absolute;
+  right:40px; bottom:-30px;
+  width:100px; height:100px;
+  background:rgba(255,255,255,0.05);
+  border-radius:50%;
+}
+.card-brand { font-size:18px; font-weight:700; margin-bottom:6px; }
+.card-limit-info { font-size:12px; opacity:0.7; margin-bottom:4px; }
+.card-progress { height:5px; background:rgba(255,255,255,0.2); border-radius:3px; overflow:hidden; margin-top:10px; }
+.card-progress-fill { height:100%; background:#fff; border-radius:3px; }
+
+/* ── BOTTOM NAV (mobile) ── */
+.bottom-nav {
+  display:none;
+  background:var(--surface);
+  border-top:1px solid var(--border);
+  padding:8px 0 calc(8px + var(--safe-bottom));
+  flex-shrink: 0;
+}
+.bottom-nav-items { display:flex; justify-content:space-around; }
+.bnav-item {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:3px;
+  padding:8px 16px;
+  cursor:pointer;
+  border:none;
+  background:none;
+  color:var(--text3);
+  font-family:'Outfit',sans-serif;
+  font-size:11px;
+  font-weight:500;
+  transition:color 0.15s;
+}
+.bnav-item.active { color:var(--purple-light); }
+.bnav-item svg { width:22px;height:22px; }
+
+/* ── MODAL ── */
+.overlay {
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,0.7);
+  backdrop-filter:blur(4px);
+  z-index:100;
+  display:none;
+  align-items:flex-end;
+  justify-content:center;
+}
+.overlay.show { display:flex; }
+.modal {
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:24px 24px 0 0;
+  padding:24px;
+  width:100%;
+  max-width:500px;
+  animation: slideUp 0.3s ease;
+  max-height:90dvh;
+  overflow-y:auto;
+}
+@keyframes slideUp {
+  from { transform:translateY(40px); opacity:0; }
+  to { transform:translateY(0); opacity:1; }
+}
+.modal-handle { width:40px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 20px; }
+.modal-title { font-size:18px; font-weight:700; margin-bottom:20px; }
+
+/* Novo cards */
+.novo-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.novo-card {
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:20px 16px;
+  cursor:pointer;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:10px;
+  transition:border-color 0.15s,transform 0.1s;
+  border:none;
+  text-align:center;
+}
+.novo-card:hover { transform:translateY(-2px); }
+.novo-card-icon { width:50px;height:50px;border-radius:14px;display:flex;align-items:center;justify-content:center; }
+.novo-card-label { font-size:14px; font-weight:600; color:var(--text); font-family:'Outfit',sans-serif; }
+
+/* Form */
+.form-group { margin-bottom:14px; }
+.form-label { font-size:13px; font-weight:500; color:var(--text2); margin-bottom:6px; display:block; }
+.form-input {
+  width:100%;
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:var(--radius-sm);
+  padding:12px 14px;
+  color:var(--text);
+  font-family:'Outfit',sans-serif;
+  font-size:15px;
+  outline:none;
+  transition:border-color 0.15s;
+  -webkit-appearance:none;
+}
+.form-input:focus { border-color:var(--purple); }
+.form-input::placeholder { color:var(--text3); }
+select.form-input { cursor:pointer; }
+.form-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.btn-submit {
+  width:100%;
+  background:var(--purple);
+  color:#fff;
+  border:none;
+  border-radius:50px;
+  padding:15px;
+  font-family:'Outfit',sans-serif;
+  font-size:16px;
+  font-weight:600;
+  cursor:pointer;
+  margin-top:8px;
+  transition:background 0.15s,transform 0.1s;
+}
+.btn-submit:hover { background:var(--purple-light); }
+.btn-submit:active { transform:scale(0.98); }
+.btn-back {
+  background:none;
+  border:none;
+  color:var(--text2);
+  cursor:pointer;
+  font-family:'Outfit',sans-serif;
+  font-size:14px;
+  font-weight:500;
+  display:flex;
+  align-items:center;
+  gap:6px;
+  margin-bottom:16px;
+  padding:0;
+}
+.type-badge {
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:6px 14px;
+  border-radius:50px;
+  font-size:13px;
+  font-weight:600;
+  margin-bottom:16px;
+}
+.balance-bar {
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:14px 16px;
+  margin-bottom:16px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+}
+.balance-label { font-size:12px; color:var(--text2); }
+.balance-total { font-size:20px; font-weight:700; letter-spacing:-0.3px; }
+
+/* Toast */
+.toast {
+  position:fixed;
+  bottom:calc(80px + var(--safe-bottom));
+  left:50%;
+  transform:translateX(-50%) translateY(20px);
+  background:var(--card2);
+  border:1px solid var(--border);
+  color:var(--text);
+  padding:12px 20px;
+  border-radius:50px;
+  font-size:14px;
+  font-weight:500;
+  z-index:200;
+  opacity:0;
+  transition:all 0.3s;
+  white-space:nowrap;
+}
+.toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 768px) {
+  .sidebar { display:none; }
+  .bottom-nav { display:block; }
+  .topbar { padding:12px 16px; padding-top:calc(12px + var(--safe-top)); }
+  .topbar-left { display:none; }
+  .page { padding:16px; padding-bottom: calc(16px + var(--safe-bottom)); }
+  .summary-grid { grid-template-columns:1fr 1fr; }
+  .dash-grid { grid-template-columns:1fr; }
+  .sum-card { padding:12px; }
+  .sum-value { font-size:14px; }
+  .sum-label { font-size:11px; }
+  .sum-icon { width:38px; height:38px; }
+  .modal { border-radius:24px 24px 0 0; max-height:85dvh; }
+  .user-name { display:none; }
+  .year-badge { display:none; }
+  .month-picker-popup { width:260px; }
+}
+@media (min-width:769px) {
+  .overlay { align-items:center; }
+  .modal { border-radius:24px; max-width:440px; }
+  .toast { bottom:30px; }
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="logo">fin<span>.</span>leo</div>
+    <button class="btn-novo" onclick="openNovo()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Novo
+    </button>
+    <button class="nav-item nav-premium" onclick="showPage('dashboard')">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z" fill="currentColor"/></svg>
+      Seja Premium!
+    </button>
+    <button class="nav-item active" id="nav-dashboard" onclick="showPage('dashboard')">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+      Dashboard
+    </button>
+    <button class="nav-item" id="nav-contas" onclick="showPage('contas')">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+      Contas
+    </button>
+    <button class="nav-item" id="nav-transacoes" onclick="showPage('transacoes')">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+      Transações
+    </button>
+    <button class="nav-item" id="nav-cartoes" onclick="showPage('cartoes')">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/><line x1="6" y1="15" x2="10" y2="15"/></svg>
+      Cartões de crédito
+    </button>
+  </aside>
+
+  <!-- Main -->
+  <div class="main">
+    <!-- Topbar -->
+    <div class="topbar">
+      <div class="topbar-left">
+        <!-- empty left slot on mobile, sidebar logo on desktop -->
+      </div>
+      <div class="topbar-center">
+        <div class="month-picker-wrap">
+          <div class="month-selector" id="monthDisplay" onclick="toggleMonthPicker()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            <span id="monthLabel">abril</span>
+            <span id="yearInline" style="color:var(--text2);font-weight:400;font-size:13px">2025</span>
+            <svg id="mpChevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="transition:transform 0.2s"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+          <div class="month-picker-popup" id="monthPickerPopup">
+            <div class="mp-year-row">
+              <div class="mp-arrow" onclick="mpChangeYear(-1)">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+              </div>
+              <div class="mp-year-label" id="mpYearLabel">2025</div>
+              <div class="mp-arrow" onclick="mpChangeYear(1)">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+              </div>
+            </div>
+            <div class="mp-months" id="mpMonths"></div>
+          </div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="avatar">L</div>
+        <span class="user-name">Leo</span>
+        <span class="year-badge" id="yearBadge">2025</span>
+      </div>
+    </div>
+
+    <!-- Dashboard Page -->
+    <div class="page active" id="page-dashboard">
+      <div class="summary-grid">
+        <div class="sum-card" onclick="showPage('contas')">
+          <div class="sum-icon" style="background:rgba(59,130,246,0.15)">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+          </div>
+          <div class="sum-info">
+            <div class="sum-label">Saldo atual</div>
+            <div class="sum-value" id="sum-saldo">R$ 0,00</div>
+          </div>
+          <svg class="sum-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+        </div>
+        <div class="sum-card" onclick="showPage('transacoes')">
+          <div class="sum-icon" style="background:rgba(34,197,94,0.15)">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+          </div>
+          <div class="sum-info">
+            <div class="sum-label">Receitas</div>
+            <div class="sum-value" style="color:var(--green)" id="sum-receitas">R$ 0,00</div>
+          </div>
+          <svg class="sum-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+        </div>
+        <div class="sum-card" onclick="showPage('transacoes')">
+          <div class="sum-icon" style="background:rgba(239,68,68,0.15)">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>
+          </div>
+          <div class="sum-info">
+            <div class="sum-label">Despesas</div>
+            <div class="sum-value" style="color:var(--red)" id="sum-despesas">R$ 0,00</div>
+          </div>
+          <svg class="sum-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+        </div>
+        <div class="sum-card" onclick="showPage('cartoes')">
+          <div class="sum-icon" style="background:rgba(20,184,166,0.15)">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#14b8a6" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/><line x1="6" y1="15" x2="10" y2="15"/></svg>
+          </div>
+          <div class="sum-info">
+            <div class="sum-label">Cartão de crédito</div>
+            <div class="sum-value" style="color:var(--teal)" id="sum-cartao">R$ 0,00</div>
+          </div>
+          <svg class="sum-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+        </div>
+      </div>
+
+      <div class="dash-grid">
+        <!-- Recent Transactions -->
+        <div>
+          <div class="section-title">
+            Lançamentos recentes
+            <span class="section-link" onclick="showPage('transacoes')">Ver todos →</span>
+          </div>
+          <div class="tx-card" id="dash-tx-list"></div>
+        </div>
+        <!-- Categories -->
+        <div>
+          <div class="section-title">Despesas por categoria</div>
+          <div class="cat-card" id="cat-chart"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Contas Page -->
+    <div class="page" id="page-contas">
+      <div class="section-title" style="margin-bottom:16px">
+        Minhas Contas
+        <span class="section-link" onclick="openAddAccount()">+ Nova conta</span>
+      </div>
+      <div class="accounts-grid" id="accounts-grid"></div>
+    </div>
+
+    <!-- Transações Page -->
+    <div class="page" id="page-transacoes">
+      <div class="section-title" style="margin-bottom:16px">
+        Todas as Transações
+        <span id="tx-count" style="font-size:13px;color:var(--text2);font-weight:400"></span>
+      </div>
+      <div class="balance-bar">
+        <div>
+          <div class="balance-label">Saldo do mês</div>
+          <div class="balance-total" id="tx-saldo">R$ 0,00</div>
+        </div>
+        <div style="display:flex;gap:20px">
+          <div style="text-align:right">
+            <div class="balance-label">Receitas</div>
+            <div style="color:var(--green);font-weight:600" id="tx-rec">R$ 0,00</div>
+          </div>
+          <div style="text-align:right">
+            <div class="balance-label">Despesas</div>
+            <div style="color:var(--red);font-weight:600" id="tx-desp">R$ 0,00</div>
+          </div>
+        </div>
+      </div>
+      <div class="tx-card" id="all-tx-list"></div>
+    </div>
+
+    <!-- Cartões Page -->
+    <div class="page" id="page-cartoes">
+      <div class="section-title" style="margin-bottom:16px">
+        Cartões de Crédito
+        <span class="section-link" onclick="openAddCard()">+ Novo cartão</span>
+      </div>
+      <div id="cards-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Bottom Nav (mobile) -->
+<nav class="bottom-nav">
+  <div class="bottom-nav-items">
+    <button class="bnav-item active" id="bnav-dashboard" onclick="showPage('dashboard')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+      Início
+    </button>
+    <button class="bnav-item" id="bnav-contas" onclick="showPage('contas')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+      Contas
+    </button>
+    <button class="bnav-item" style="position:relative" onclick="openNovo()">
+      <div style="width:48px;height:48px;background:var(--purple);border-radius:50%;display:flex;align-items:center;justify-content:center;margin-top:-20px;border:3px solid var(--bg)">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      </div>
+      Novo
+    </button>
+    <button class="bnav-item" id="bnav-transacoes" onclick="showPage('transacoes')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+      Transações
+    </button>
+    <button class="bnav-item" id="bnav-cartoes" onclick="showPage('cartoes')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/><line x1="6" y1="15" x2="10" y2="15"/></svg>
+      Cartões
+    </button>
+  </div>
+</nav>
+
+<!-- ══ MODAL OVERLAY ══ -->
+<div class="overlay" id="overlay" onclick="closeModal(event)">
+  <div class="modal" id="modal">
+    <div class="modal-handle"></div>
+    <div id="modal-content"></div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ── STATE ──────────────────────────────────
+const MONTHS = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+const CATEGORIES = {
+  expense: ['Alimentação','Transporte','Moradia','Saúde','Educação','Lazer','Vestuário','Outros'],
+  income: ['Salário','Freelance','Investimentos','Presente','Outros'],
+  card: ['Alimentação','Compras','Assinatura','Viagem','Saúde','Outros'],
+  transfer: []
+};
+const CAT_COLORS = ['#7c3aed','#3b82f6','#22c55e','#f97316','#ef4444','#14b8a6','#ec4899','#a855f7'];
+
+let state = {
+  currentMonth: new Date().getMonth(),
+  currentYear: new Date().getFullYear(),
+  transactions: [],
+  accounts: [],
+  cards: []
+};
+
+function load() {
+  try {
+    const s = localStorage.getItem('finleo_state');
+    if (s) {
+      const parsed = JSON.parse(s);
+      state = { ...state, ...parsed };
+    }
+  } catch(e) {}
+  if (!state.accounts.length) {
+    state.accounts = [{ id: uid(), name: 'Conta Principal', color: '#3b82f6', icon: '🏦', balance: 0 }];
+  }
+}
+function save() {
+  localStorage.setItem('finleo_state', JSON.stringify(state));
+}
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2); }
+
+// ── MONTH FILTER ──────────────────────────
+function getFilteredTx() {
+  return state.transactions.filter(t => {
+    const d = new Date(t.date + 'T12:00:00');
+    return d.getMonth() === state.currentMonth && d.getFullYear() === state.currentYear;
+  });
+}
+
+// ── MONTH PICKER ──────────────────────────
+let mpYear = state.currentYear;
+let pickerOpen = false;
+
+function toggleMonthPicker() {
+  pickerOpen = !pickerOpen;
+  const popup = document.getElementById('monthPickerPopup');
+  const chevron = document.getElementById('mpChevron');
+  const btn = document.getElementById('monthDisplay');
+  if (pickerOpen) {
+    mpYear = state.currentYear;
+    renderMonthPicker();
+    popup.classList.add('show');
+    btn.classList.add('open');
+    chevron.style.transform = 'rotate(180deg)';
+  } else {
+    popup.classList.remove('show');
+    btn.classList.remove('open');
+    chevron.style.transform = '';
+  }
+}
+
+function closeMonthPicker() {
+  if (!pickerOpen) return;
+  pickerOpen = false;
+  document.getElementById('monthPickerPopup').classList.remove('show');
+  document.getElementById('monthDisplay').classList.remove('open');
+  document.getElementById('mpChevron').style.transform = '';
+}
+
+function mpChangeYear(delta) {
+  const now = new Date();
+  const newY = mpYear + delta;
+  if (newY < 2020 || newY > now.getFullYear() + 1) return;
+  mpYear = newY;
+  renderMonthPicker();
+}
+
+function renderMonthPicker() {
+  document.getElementById('mpYearLabel').textContent = mpYear;
+  const now = new Date();
+  const grid = document.getElementById('mpMonths');
+  grid.innerHTML = MONTHS.map((name, i) => {
+    const isFuture = mpYear > now.getFullYear() || (mpYear === now.getFullYear() && i > now.getMonth());
+    const isActive = i === state.currentMonth && mpYear === state.currentYear;
+    const isToday  = i === now.getMonth() && mpYear === now.getFullYear();
+    const shortName = name.slice(0,3);
+    return `<div class="mp-month ${isActive?'active':''} ${!isActive&&isToday?'current-month':''}"
+      style="${isFuture?'opacity:0.3;pointer-events:none':''}"
+      onclick="selectMonth(${i}, ${mpYear})">${shortName}</div>`;
+  }).join('');
+}
+
+function selectMonth(m, y) {
+  state.currentMonth = m;
+  state.currentYear = y;
+  updateMonthLabel();
+  closeMonthPicker();
+  renderAll();
+}
+
+function updateMonthLabel() {
+  document.getElementById('monthLabel').textContent = MONTHS[state.currentMonth];
+  document.getElementById('yearInline').textContent = state.currentYear;
+  document.getElementById('yearBadge').textContent = state.currentYear;
+}
+
+// Close picker when clicking outside
+document.addEventListener('click', e => {
+  if (!pickerOpen) return;
+  const wrap = document.querySelector('.month-picker-wrap');
+  if (wrap && !wrap.contains(e.target)) closeMonthPicker();
+});
+
+// ── NAVIGATION ────────────────────────────
+let currentPage = 'dashboard';
+function showPage(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  document.querySelectorAll('.nav-item:not(.nav-premium)').forEach(n => n.classList.remove('active'));
+  const nv = document.getElementById('nav-' + page);
+  if (nv) nv.classList.add('active');
+  document.querySelectorAll('.bnav-item').forEach(n => n.classList.remove('active'));
+  const bn = document.getElementById('bnav-' + page);
+  if (bn) bn.classList.add('active');
+  currentPage = page;
+  renderAll();
+}
+
+// ── RENDER ────────────────────────────────
+function fmt(v) {
+  return 'R$ ' + Math.abs(v).toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+}
+function fmtSigned(v) {
+  const s = v < 0 ? '- ' : '';
+  return s + fmt(v);
+}
+
+function renderAll() {
+  renderDashboard();
+  renderTransacoes();
+  renderContas();
+  renderCartoes();
+}
+
+function renderDashboard() {
+  const txs = getFilteredTx();
+  const receitas = txs.filter(t => t.type === 'income').reduce((a, t) => a + t.amount, 0);
+  const despesas = txs.filter(t => t.type === 'expense').reduce((a, t) => a + t.amount, 0);
+  const cartao = txs.filter(t => t.type === 'card').reduce((a, t) => a + t.amount, 0);
+  const saldo = state.accounts.reduce((a, c) => a + c.balance, 0);
+
+  document.getElementById('sum-saldo').textContent = fmt(saldo);
+  document.getElementById('sum-receitas').textContent = fmt(receitas);
+  document.getElementById('sum-despesas').textContent = fmt(despesas);
+  document.getElementById('sum-cartao').textContent = fmt(cartao);
+
+  // Recent tx (last 5)
+  const recent = [...txs].sort((a,b)=> new Date(b.date)-new Date(a.date)).slice(0,5);
+  const list = document.getElementById('dash-tx-list');
+  list.innerHTML = recent.length ? recent.map(txHTML).join('') : emptyHTML('Nenhum lançamento este mês');
+
+  // Category chart
+  const catMap = {};
+  txs.filter(t => t.type === 'expense' || t.type === 'card').forEach(t => {
+    catMap[t.category] = (catMap[t.category] || 0) + t.amount;
+  });
+  const total = Object.values(catMap).reduce((a,b)=>a+b,0);
+  const cats = Object.entries(catMap).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  const chart = document.getElementById('cat-chart');
+  if (!cats.length) {
+    chart.innerHTML = emptyHTML('Sem despesas este mês');
+  } else {
+    chart.innerHTML = cats.map(([name, val], i) => `
+      <div class="cat-item">
+        <div class="cat-header"><span class="cat-name">${name}</span><span class="cat-val">${fmt(val)}</span></div>
+        <div class="cat-bar"><div class="cat-fill" style="width:${(val/total*100).toFixed(1)}%;background:${CAT_COLORS[i%CAT_COLORS.length]}"></div></div>
+      </div>
+    `).join('');
+  }
+}
+
+function txHTML(t) {
+  const icons = { income:'💰', expense:'💸', card:'💳', transfer:'🔄' };
+  const colors = { income:'rgba(34,197,94,0.15)', expense:'rgba(239,68,68,0.15)', card:'rgba(249,115,22,0.15)', transfer:'rgba(59,130,246,0.15)' };
+  const amtClass = { income:'income', expense:'expense', card:'card', transfer:'transfer' };
+  const sign = { income:'+', expense:'-', card:'-', transfer:'↕' };
+  const d = new Date(t.date + 'T12:00:00');
+  const dateStr = d.toLocaleDateString('pt-BR', {day:'2-digit',month:'short'});
+  return `<div class="tx-item">
+    <div class="tx-icon" style="background:${colors[t.type]}">${icons[t.type]}</div>
+    <div class="tx-info">
+      <div class="tx-desc">${escHtml(t.description || t.category)}</div>
+      <div class="tx-meta">${t.category} · ${dateStr}${t.account ? ' · ' + escHtml(t.account) : ''}</div>
+    </div>
+    <div class="tx-amount ${amtClass[t.type]}">${sign[t.type]} ${fmt(t.amount)}</div>
+    <button class="tx-delete" onclick="deleteTx('${t.id}')" title="Remover">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+    </button>
+  </div>`;
+}
+function emptyHTML(msg) {
+  return `<div class="empty"><div class="empty-icon">📭</div><p>${msg}</p></div>`;
+}
+function escHtml(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function renderTransacoes() {
+  const txs = getFilteredTx().sort((a,b)=>new Date(b.date)-new Date(a.date));
+  const receitas = txs.filter(t=>t.type==='income').reduce((a,t)=>a+t.amount,0);
+  const despesas = txs.filter(t=>t.type==='expense'||t.type==='card').reduce((a,t)=>a+t.amount,0);
+  const saldo = receitas - despesas;
+
+  document.getElementById('tx-saldo').textContent = fmt(saldo);
+  document.getElementById('tx-saldo').style.color = saldo >= 0 ? 'var(--green)' : 'var(--red)';
+  document.getElementById('tx-rec').textContent = fmt(receitas);
+  document.getElementById('tx-desp').textContent = fmt(despesas);
+  document.getElementById('tx-count').textContent = txs.length + ' lançamento' + (txs.length!==1?'s':'');
+
+  const list = document.getElementById('all-tx-list');
+  list.innerHTML = txs.length ? txs.map(txHTML).join('') : emptyHTML('Nenhum lançamento este mês');
+}
+
+function renderContas() {
+  const grid = document.getElementById('accounts-grid');
+  const txs = state.transactions;
+  grid.innerHTML = state.accounts.map(acc => {
+    const bal = acc.balance;
+    return `<div class="account-card">
+      <div class="account-card-header">
+        <div class="account-icon" style="background:${acc.color}22"><span style="font-size:20px">${acc.icon||'🏦'}</span></div>
+        <div>
+          <div class="account-name">${escHtml(acc.name)}</div>
+          <div style="font-size:12px;color:var(--text2)">Conta corrente</div>
+        </div>
+      </div>
+      <div class="account-balance ${bal>=0?'positive':'negative'}">${bal<0?'- ':''}${fmt(bal)}</div>
+    </div>`;
+  }).join('') + `<button class="btn-add-account" onclick="openAddAccount()">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    Nova Conta
+  </button>`;
+}
+
+function renderCartoes() {
+  const el = document.getElementById('cards-list');
+  if (!state.cards.length) {
+    el.innerHTML = `<div class="empty" style="margin-top:40px"><div class="empty-icon">💳</div><p>Nenhum cartão cadastrado</p></div>
+    <div style="text-align:center;margin-top:16px"><button onclick="openAddCard()" style="background:var(--purple);color:#fff;border:none;padding:12px 24px;border-radius:50px;font-family:Outfit,sans-serif;font-size:15px;font-weight:600;cursor:pointer">+ Adicionar Cartão</button></div>`;
+    return;
+  }
+  const txs = getFilteredTx();
+  el.innerHTML = state.cards.map(card => {
+    const used = txs.filter(t=>t.type==='card'&&t.cardId===card.id).reduce((a,t)=>a+t.amount,0);
+    const pct = card.limit > 0 ? Math.min(used/card.limit*100,100) : 0;
+    const avail = Math.max(0, card.limit - used);
+    return `<div class="card-visual">
+      <div class="card-brand">${escHtml(card.name)}</div>
+      <div style="display:flex;justify-content:space-between;margin-top:8px">
+        <div><div class="card-limit-info">Fatura</div><div style="font-size:18px;font-weight:700">${fmt(used)}</div></div>
+        <div style="text-align:right"><div class="card-limit-info">Disponível</div><div style="font-size:18px;font-weight:700">${fmt(avail)}</div></div>
+      </div>
+      <div class="card-progress"><div class="card-progress-fill" style="width:${pct.toFixed(1)}%"></div></div>
+      <div style="display:flex;justify-content:space-between;margin-top:6px">
+        <div class="card-limit-info">${pct.toFixed(0)}% utilizado</div>
+        <div class="card-limit-info">Limite: ${fmt(card.limit)}</div>
+      </div>
+    </div>`;
+  }).join('') + `<div style="text-align:center;margin-top:8px"><button onclick="openAddCard()" style="background:none;border:2px dashed var(--border);border-radius:12px;padding:14px 24px;color:var(--text2);font-family:Outfit,sans-serif;font-size:14px;cursor:pointer;width:100%">+ Novo Cartão</button></div>`;
+}
+
+// ── MODALS ────────────────────────────────
+function openNovo() {
+  document.getElementById('modal-content').innerHTML = `
+    <div class="modal-title">Novo lançamento</div>
+    <div class="novo-grid">
+      <button class="novo-card" onclick="openForm('expense')" style="background:var(--card);border:1px solid var(--border);border-radius:var(--radius)">
+        <div class="novo-card-icon" style="background:rgba(239,68,68,0.15)">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>
+        </div>
+        <span class="novo-card-label">Despesa</span>
+      </button>
+      <button class="novo-card" onclick="openForm('income')" style="background:var(--card);border:1px solid var(--border);border-radius:var(--radius)">
+        <div class="novo-card-icon" style="background:rgba(34,197,94,0.15)">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+        </div>
+        <span class="novo-card-label">Receita</span>
+      </button>
+      <button class="novo-card" onclick="openForm('card')" style="background:var(--card);border:1px solid var(--border);border-radius:var(--radius)">
+        <div class="novo-card-icon" style="background:rgba(249,115,22,0.15)">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#f97316" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+        </div>
+        <span class="novo-card-label">Despesa Cartão</span>
+      </button>
+      <button class="novo-card" onclick="openForm('transfer')" style="background:var(--card);border:1px solid var(--border);border-radius:var(--radius)">
+        <div class="novo-card-icon" style="background:rgba(59,130,246,0.15)">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+        </div>
+        <span class="novo-card-label">Transferência</span>
+      </button>
+    </div>
+  `;
+  document.getElementById('overlay').classList.add('show');
+}
+
+function openForm(type) {
+  const labels = { expense:'Despesa', income:'Receita', card:'Despesa Cartão', transfer:'Transferência' };
+  const colors = { expense:'var(--red)', income:'var(--green)', card:'var(--orange)', transfer:'var(--blue)' };
+  const cats = CATEGORIES[type] || [];
+  const today = new Date().toISOString().split('T')[0];
+
+  const accountOpts = state.accounts.map(a => `<option value="${escHtml(a.id)}">${escHtml(a.name)}</option>`).join('');
+  const cardOpts = state.cards.length
+    ? state.cards.map(c => `<option value="${escHtml(c.id)}">${escHtml(c.name)}</option>`).join('')
+    : '<option value="">Nenhum cartão cadastrado</option>';
+
+  let extra = '';
+  if (type === 'expense' || type === 'income') {
+    extra = `<div class="form-group"><label class="form-label">Conta</label><select class="form-input" id="f-account">${accountOpts}</select></div>`;
+  } else if (type === 'card') {
+    extra = `<div class="form-group"><label class="form-label">Cartão</label><select class="form-input" id="f-card">${cardOpts}</select></div>`;
+  } else if (type === 'transfer') {
+    extra = `<div class="form-row">
+      <div class="form-group"><label class="form-label">De</label><select class="form-input" id="f-from">${accountOpts}</select></div>
+      <div class="form-group"><label class="form-label">Para</label><select class="form-input" id="f-to">${accountOpts}</select></div>
+    </div>`;
+  }
+
+  const catOpts = cats.map(c => `<option>${c}</option>`).join('');
+
+  document.getElementById('modal-content').innerHTML = `
+    <button class="btn-back" onclick="openNovo()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+      Voltar
+    </button>
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:20px">
+      <div style="width:36px;height:36px;background:${colors[type]}22;border-radius:10px;display:flex;align-items:center;justify-content:center">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="${colors[type]}" stroke-width="2.5"><line x1="12" y1="${type==='income'?19:5}" x2="12" y2="${type==='income'?5:19}"/><polyline points="${type==='income'?'5 12 12 5 19 12':'19 12 12 19 5 12'}"/></svg>
+      </div>
+      <div class="modal-title" style="margin:0;color:${colors[type]}">${labels[type]}</div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Valor (R$)</label>
+      <input type="number" class="form-input" id="f-amount" placeholder="0,00" step="0.01" min="0" inputmode="decimal">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Descrição</label>
+      <input type="text" class="form-input" id="f-desc" placeholder="Ex: Almoço, Salário...">
+    </div>
+    ${cats.length ? `<div class="form-group"><label class="form-label">Categoria</label><select class="form-input" id="f-category">${catOpts}</select></div>` : ''}
+    <div class="form-group">
+      <label class="form-label">Data</label>
+      <input type="date" class="form-input" id="f-date" value="${today}">
+    </div>
+    ${extra}
+    <button class="btn-submit" onclick="submitForm('${type}')">Salvar</button>
+  `;
+}
+
+function submitForm(type) {
+  const amount = parseFloat(document.getElementById('f-amount').value);
+  const desc = document.getElementById('f-desc')?.value || '';
+  const date = document.getElementById('f-date').value;
+  const catEl = document.getElementById('f-category');
+  const category = catEl ? catEl.value : 'Transferência';
+
+  if (!amount || amount <= 0) { showToast('⚠️ Informe um valor válido'); return; }
+  if (!date) { showToast('⚠️ Informe a data'); return; }
+
+  const tx = { id: uid(), type, amount, description: desc, category, date };
+
+  if (type === 'expense' || type === 'income') {
+    const accId = document.getElementById('f-account')?.value;
+    const acc = state.accounts.find(a => a.id === accId);
+    if (acc) {
+      tx.account = acc.name;
+      tx.accountId = acc.id;
+      acc.balance += type === 'income' ? amount : -amount;
+    }
+  } else if (type === 'card') {
+    tx.cardId = document.getElementById('f-card')?.value || '';
+    const card = state.cards.find(c => c.id === tx.cardId);
+    if (card) tx.account = card.name;
+  } else if (type === 'transfer') {
+    const fromId = document.getElementById('f-from')?.value;
+    const toId = document.getElementById('f-to')?.value;
+    const from = state.accounts.find(a => a.id === fromId);
+    const to = state.accounts.find(a => a.id === toId);
+    if (from && to && fromId !== toId) {
+      from.balance -= amount;
+      to.balance += amount;
+      tx.account = `${from.name} → ${to.name}`;
+    }
+  }
+
+  state.transactions.push(tx);
+  save();
+  closeModal();
+  renderAll();
+  showToast('✅ Lançamento salvo!');
+}
+
+function deleteTx(id) {
+  const tx = state.transactions.find(t => t.id === id);
+  if (!tx) return;
+  // Reverse balance
+  if (tx.type === 'income' || tx.type === 'expense') {
+    const acc = state.accounts.find(a => a.id === tx.accountId);
+    if (acc) acc.balance += tx.type === 'income' ? -tx.amount : tx.amount;
+  }
+  state.transactions = state.transactions.filter(t => t.id !== id);
+  save();
+  renderAll();
+  showToast('🗑️ Lançamento removido');
+}
+
+// ── ADD ACCOUNT ───────────────────────────
+function openAddAccount() {
+  document.getElementById('modal-content').innerHTML = `
+    <div class="modal-title">Nova Conta</div>
+    <div class="form-group"><label class="form-label">Nome da conta</label><input type="text" class="form-input" id="ac-name" placeholder="Ex: Nubank, Bradesco..."></div>
+    <div class="form-group"><label class="form-label">Saldo inicial (R$)</label><input type="number" class="form-input" id="ac-balance" placeholder="0,00" step="0.01" inputmode="decimal"></div>
+    <button class="btn-submit" onclick="submitAccount()">Criar Conta</button>
+  `;
+  document.getElementById('overlay').classList.add('show');
+}
+function submitAccount() {
+  const name = document.getElementById('ac-name').value.trim();
+  const balance = parseFloat(document.getElementById('ac-balance').value) || 0;
+  if (!name) { showToast('⚠️ Informe o nome da conta'); return; }
+  const icons = ['🏦','💰','🏧','💵','📱','🏢'];
+  const colors = ['#3b82f6','#7c3aed','#22c55e','#f97316','#14b8a6','#ec4899'];
+  const i = state.accounts.length % icons.length;
+  state.accounts.push({ id: uid(), name, balance, icon: icons[i], color: colors[i] });
+  save();
+  closeModal();
+  renderAll();
+  showToast('✅ Conta criada!');
+}
+
+// ── ADD CARD ──────────────────────────────
+function openAddCard() {
+  document.getElementById('modal-content').innerHTML = `
+    <div class="modal-title">Novo Cartão</div>
+    <div class="form-group"><label class="form-label">Nome do cartão</label><input type="text" class="form-input" id="cc-name" placeholder="Ex: Nubank, Itaú Visa..."></div>
+    <div class="form-group"><label class="form-label">Limite (R$)</label><input type="number" class="form-input" id="cc-limit" placeholder="0,00" step="0.01" inputmode="decimal"></div>
+    <button class="btn-submit" onclick="submitCard()">Adicionar Cartão</button>
+  `;
+  document.getElementById('overlay').classList.add('show');
+}
+function submitCard() {
+  const name = document.getElementById('cc-name').value.trim();
+  const limit = parseFloat(document.getElementById('cc-limit').value) || 0;
+  if (!name) { showToast('⚠️ Informe o nome do cartão'); return; }
+  state.cards.push({ id: uid(), name, limit });
+  save();
+  closeModal();
+  renderAll();
+  showToast('✅ Cartão adicionado!');
+}
+
+// ── MODAL HELPERS ─────────────────────────
+function closeModal(e) {
+  if (e && e.target !== document.getElementById('overlay')) return;
+  document.getElementById('overlay').classList.remove('show');
+}
+document.getElementById('modal').addEventListener('click', e => e.stopPropagation());
+
+// ── TOAST ─────────────────────────────────
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ── PWA ───────────────────────────────────
+function registerSW() {
+  if (!('serviceWorker' in navigator)) return;
+  const swCode = `
+const CACHE = 'finleo-v1';
+self.addEventListener('install', e => {
+  self.skipWaiting();
+});
+self.addEventListener('activate', e => {
+  e.waitUntil(clients.claim());
+});
+self.addEventListener('fetch', e => {
+  e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
+});
+  `;
+  const blob = new Blob([swCode], {type:'text/javascript'});
+  const url = URL.createObjectURL(blob);
+  navigator.serviceWorker.register(url).catch(()=>{});
+}
+
+// ── INIT ──────────────────────────────────
+load();
+updateMonthLabel();
+renderAll();
+registerSW();
+</script>
+
+<!-- PWA Manifest inline -->
+<script>
+const manifest = {
+  name: 'Finanças Pessoais',
+  short_name: 'Finanças',
+  description: 'Controle suas finanças pessoais',
+  start_url: '/',
+  display: 'standalone',
+  background_color: '#0f0f14',
+  theme_color: '#0f0f14',
+  orientation: 'portrait-primary',
+  icons: [
+    { src: 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="40" fill="#7c3aed"/><text x="96" y="130" text-anchor="middle" font-size="110" font-family="Arial">💰</text></svg>`), sizes:'192x192', type:'image/svg+xml' }
+  ]
+};
+const blob = new Blob([JSON.stringify(manifest)], {type:'application/manifest+json'});
+const link = document.createElement('link');
+link.rel = 'manifest';
+link.href = URL.createObjectURL(blob);
+document.head.appendChild(link);
+</script>
+</body>
+</html>
